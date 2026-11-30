@@ -1,0 +1,15 @@
+# conda env create -f environment.yml  &&  conda activate varcall
+name: varcall
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - fastqc
+  - multiqc
+  - sabre
+  - cutadapt
+  - bwa
+  - samtools>=1.15
+  - bcftools>=1.15
+  - curl
+  - snpeff        # optional bonus step (annotation)
