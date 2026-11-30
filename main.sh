@@ -178,7 +178,7 @@ run_step 0 "Checks and reference genome" step0_checks
 ###############################################################################
 step1_fastqc_raw() {
     mkdir -p "$QC_DIR/fastqc_raw"
-    fastqc -t "$THREADS" -o "$QC_DIR/fastqc_raw" "$RAW_FASTQ" > "$LOG_DIR/00_fastqc_raw.log" 2>&1
+    fastqc -t "$THREADS" --outdir "$QC_DIR/fastqc_raw" "$RAW_FASTQ" > "$LOG_DIR/00_fastqc_raw.log" 2>&1
     log "Report: $QC_DIR/fastqc_raw/"
 }
 run_step 1 "FastQC on raw reads" step1_fastqc_raw
@@ -194,7 +194,7 @@ run_step 3 "Quality conversion + trimming (scripts/02_trim.sh)" run_script 02_tr
 ###############################################################################
 step4_fastqc_trimmed() {
     mkdir -p "$QC_DIR/fastqc_trimmed"
-    fastqc -t "$THREADS" -o "$QC_DIR/fastqc_trimmed" "$TRIM_DIR"/*.trim.fq.gz > "$LOG_DIR/02_fastqc_trimmed.log" 2>&1
+    fastqc -t "$THREADS" --outdir "$QC_DIR/fastqc_trimmed" "$TRIM_DIR"/*.trim.fq.gz > "$LOG_DIR/02_fastqc_trimmed.log" 2>&1
     log "Reports: $QC_DIR/fastqc_trimmed/ ($(ls "$TRIM_DIR"/*.trim.fq.gz | wc -l | tr -d ' ') samples)"
 }
 run_step 4 "FastQC on trimmed reads" step4_fastqc_trimmed
