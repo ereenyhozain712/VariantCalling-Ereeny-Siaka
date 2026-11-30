@@ -210,11 +210,18 @@ run_step 5 "Alignment (scripts/03_map.sh)" run_script 03_map.sh
 #   - optional duplicate removal (--rmdup): collate | fixmate -m | sort | markdup -r
 #     OFF by default: in GBS all reads of a locus start at the same restriction
 #     site, so real reads look like PCR duplicates.
-#   - re-index and new samtools stats (for MultiQC)
+#   - re-index. The samtools stats of 03_map.sh are kept (real mapping rate)
 ###############################################################################
 step6_postprocess() {
-    local summary="$BAM_DIR/postprocessing_summary.tsv" line bam s before after dup
-    printf "sample\talignments_before\talignments_after\tduplicates_removed\n" > "$summary"
+    # The "_mqc.tsv" ending makes MultiQC show this table as its own section in the report
+    local summary="$BAM_DIR/postprocessing_summary_mqc.tsv" line bam s before after dup
+    {
+        echo "# id: 'bam_postprocessing'"
+        echo "# section_name: 'BAM post-processing (main.sh step 6)'"
+        echo "# description: 'Alignments per sample before and after cleaning (samtools view -F $CLEAN_FLAGS: unmapped and secondary removed) and PCR duplicates removed (only with --rmdup).'"
+        echo "# plot_type: 'table'"
+        printf "Sample\tAlignments before cleaning\tAlignments after cleaning\tRemoved\tDuplicates removed\n"
+    } > "$summary"
     while IFS= read -r line; do
         [[ -z "$line" ]] && continue
         bam="$(abs_from_scripts "$line")"; s="$(basename "$bam" .bam)"
@@ -230,11 +237,12 @@ step6_postprocess() {
         fi
         mv "$bam.clean.bam" "$bam"
         samtools index "$bam"
-        samtools stats "$bam" > "${bam%.bam}.stats.txt"
+        # samtools stats/flagstat from 03_map.sh are KEPT (made before cleaning), so
+        # MultiQC still shows the real mapping rate including unmapped reads.
         after=$(samtools view -c "$bam")
-        printf "%s\t%s\t%s\t%s\n" "$s" "$before" "$after" "${dup:-0}" >> "$summary"
+        printf "%s\t%s\t%s\t%s\t%s\n" "$s" "$before" "$after" "$((before - after))" "${dup:-0}" >> "$summary"
     done < "$BAM_DIR/bamlist.txt"
-    log "Cleaned $(($(wc -l < "$summary") - 1)) BAM files (flags removed: $CLEAN_FLAGS, duplicates removed: $([[ $REMOVE_DUPLICATES -eq 1 ]] && echo yes || echo no))"
+    log "Cleaned $(grep -vc -e '^#' -e '^Sample' "$summary") BAM files (flags removed: $CLEAN_FLAGS, duplicates removed: $([[ $REMOVE_DUPLICATES -eq 1 ]] && echo yes || echo no))"
     log "Summary: $summary"
 }
 run_step 6 "BAM post-processing (clean / dedup / index)" step6_postprocess
