@@ -105,7 +105,28 @@ Every step is described in detail, with its possible errors, in **[WIKI](https:/
 │   └── FC20150701_1_barcodes.txt     # test dataset: barcodes
 ├── annotation/
 │   └── Glycine_max.Glycine_max_v2.1.<release>.gff3.gz   # soybean genes (Ensembl Plants), for SnpEff
-├── example_output/             # results of our run on the test dataset (VCF, reports, log)
+├── example_output/                # results of our run on the test dataset (copied from results/)
+│   ├── README.md                 # explains each file
+│   ├── SUMMARY.txt               # key numbers of the run
+│   ├── vcf/                      # THE VCF FILES (required deliverable)
+│   │   ├── raw_variants.vcf.gz           # all variants before filtering (SNPs + indels)
+│   │   ├── filtered_snps.vcf.gz          # FINAL RESULT: filtered bi-allelic SNPs
+│   │   ├── filter_funnel.txt             # variants left after each filter
+│   │   ├── filtered_snps_genotypes.tsv   # genotype table (1 row per SNP, 1 column per sample)
+│   │   └── filtered_snps_per_sample.tsv  # missing data and heterozygosity per sample
+│   ├── annotation/               # bonus: SnpEff
+│   │   ├── annotated_snps.vcf.gz         # filtered SNPs with effect, impact and gene
+│   │   ├── snpeff_summary.html           # SnpEff report
+│   │   ├── impact_count.tsv              # SNPs per impact (HIGH/MODERATE/LOW/MODIFIER)
+│   │   └── effects_count.tsv             # SNPs per effect (missense, synonymous, ...)
+│   ├── qc/                       # reports and per-step summaries
+│   │   ├── multiqc_report.html           # QC of every step in one page
+│   │   ├── reads_per_sample.tsv          # step 2 - reads per sample after demultiplexing
+│   │   ├── trim_summary.tsv              # step 3 - reads kept after trimming
+│   │   ├── mapping_summary.tsv           # step 5 - % mapped per sample
+│   │   └── postprocessing_summary_mqc.tsv  # step 6 - alignments before / after cleaning
+│   └── logs/
+│       └── main.log              # the log file of the run (required deliverable)
 ├── refgenome/                  # filled automatically from the release "reference-genome-v1"
 ├── environment.yml             # conda environment (all software)
 ├── README.md                   # this file
@@ -126,7 +147,7 @@ Every step is described in detail, with its possible errors, in **[WIKI](https:/
 | `refgenome/Gmax_275_v2.0.fa` + `.fai .amb .ann .bwt .pac .sa` | Reference FASTA (soybean Williams 82, Wm82.a2.v1) + samtools index + BWA index. Downloaded automatically from the release `reference-genome-v1`. |
 | `annotation/*.gff3.gz` | Gene annotation (GFF3) of the same assembly (Ensembl Plants Glycine_max_v2.1 = Wm82.a2.v1), used by SnpEff. Ensembl names chromosomes `1…20`; `06_annotate_snpeff.sh` converts them to `Chr01…Chr20` automatically. |
 
-**Another dataset:** put the files in `data/` and change `RAW_FASTQ`, `BARCODES`, `REF`, `PHRED_INPUT` (33 for modern data), `ADAPTER` and `PLATFORM` in `scripts/config.sh`.
+**If you want to try another dataset:** put the files in `data/` and change `RAW_FASTQ`, `BARCODES`, `REF`, `PHRED_INPUT` (33 for modern data), `ADAPTER` and `PLATFORM` in `scripts/config.sh`.
 
 ### Outputs (`results/`)
 
