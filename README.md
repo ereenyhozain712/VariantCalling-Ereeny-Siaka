@@ -9,8 +9,8 @@ One command, `bash main.sh`, takes the raw sequencing reads in `data/` and produ
 ## Quick start
 
 ```bash
-git clone https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka.git
-cd VariantCalling-Ereeny-Siaka
+git clone https://github.com/<user>/<repo>.git
+cd <repo>
 conda env create -f environment.yml || conda env update -f environment.yml
 conda activate varcall
 bash main.sh
@@ -19,6 +19,8 @@ bash main.sh
 The `conda` line creates the environment `varcall` with all the software, or, if a `varcall` environment already exists (e.g. from the W11 exercise), **updates** it with the tools it is missing (SnpEff).
 
 On the first run, step 0 downloads the reference genome and its BWA index (7 files, 2.7 GB) from this repository's GitHub release **`reference-genome-v1`** into `refgenome/` (the files are too large for Git), then runs every step, including the SnpEff annotation (bonus). Main results: `results/04_vcf/filtered_snps.vcf.gz` and `results/05_annotation/annotated_snps.vcf.gz`; short summary: `results/SUMMARY.txt`.
+
+**Example input / output:** the test dataset is in [`data/`](data/); the results of our own run on it (VCF files, annotation, MultiQC report, log) are in [`example_output/`](example_output/), so they can be checked without running anything.
 
 ---
 
@@ -65,6 +67,7 @@ Every step is described in detail, with its possible errors, in **[WIKI.md](WIKI
 │   └── FC20150701_1_barcodes.txt     # test dataset: barcodes
 ├── annotation/
 │   └── Glycine_max.Glycine_max_v2.1.<release>.gff3.gz   # soybean genes (Ensembl Plants), for SnpEff
+├── example_output/             # results of our run on the test dataset (VCF, reports, log)
 ├── refgenome/                  # filled automatically from the release "reference-genome-v1"
 ├── environment.yml             # conda environment (all software)
 ├── README.md                   # this file
