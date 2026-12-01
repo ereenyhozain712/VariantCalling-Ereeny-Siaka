@@ -185,7 +185,6 @@ bash Miniforge3-$(uname)-$(uname -m).sh -b
 # environment: create it, or update it if "varcall" already exists (e.g. from W11)
 conda env create -f environment.yml || conda env update -f environment.yml
 conda activate varcall          # every time you open a new terminal
-snpEff -version                 # check: all tools installed, including SnpEff
 ```
 
 Mac with Apple silicon: if the environment fails, use `CONDA_SUBDIR=osx-64 conda env create -f environment.yml`.
@@ -197,8 +196,7 @@ Windows: use WSL (Ubuntu) and clone the repository in your Linux home (`~`), not
 
 ```bash
 bash main.sh                       # whole pipeline (steps 0 to 10)
-bash main.sh --from 7              # restart from step 7 (after fixing an error)
-bash main.sh --rmdup               # also remove PCR duplicates in step 6 (not advised for GBS)
+bash main.sh --from 7              # restart from step 7 (e.g. after fixing an error)
 bash main.sh --from 9               # redo only the annotation and the report
 bash main.sh --help
 ```
