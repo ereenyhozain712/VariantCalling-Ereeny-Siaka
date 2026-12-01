@@ -6,7 +6,8 @@ One command, `bash main.sh`, takes the raw sequencing reads in `data/` and produ
 
 ---
 
-## Quick start
+## ▶ HOW TO RUN THE PIPELINE — Quick Start
+This is the only part needed to test the pipeline. Five commands in a Linux / WSL / macOS terminal. Everything else (genome download, all steps, reports) is automatic, with no manual intervention.
 
 ```bash
 git clone https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka.git
