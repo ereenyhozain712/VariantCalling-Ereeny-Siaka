@@ -45,6 +45,23 @@ MIN_DP=10                 # minimum total depth (all samples) at the site
 MAX_MISSING=0.8           # keep SNPs genotyped in >= 20 % of samples
 MIN_MAF=0                 # minor allele frequency (0 = no MAF filter; try 0.05)
 
+# ---- Extra steps run by main.sh ------------------------------------------------
+# Reference download (00_download_reference.sh): the 7 reference files are too big
+# for Git, so they are attached to this GitHub release of the repository
+REF_RELEASE_TAG="reference-genome-v1"
+# QC reports (fastqc.sh, 07_report.sh)
+QC_DIR="$PROJ/results/qc"
+# BAM post-processing (03b_clean_bam.sh)
+CLEAN_FLAGS=0x104                              # remove unmapped (0x4) + secondary (0x100) alignments
+REMOVE_DUPLICATES=${REMOVE_DUPLICATES:-0}      # 1 = remove PCR duplicates (bash main.sh --rmdup); keep 0 for GBS
+# Functional annotation (06_annotate_snpeff.sh): first GFF3 found in annotation/
+ANN_DIR="$PROJ/results/05_annotation"
+GFF=""
+for f in "$PROJ"/annotation/*.gff3.gz "$PROJ"/annotation/*.gff3 "$PROJ"/annotation/*.gff.gz "$PROJ"/annotation/*.gff; do
+    if [ -s "$f" ]; then GFF="$f"; break; fi
+done
+SNPEFF_MEM=6g                                  # Java memory for SnpEff (use 4g on a small laptop)
+
 # ---- Make sure cutadapt installed with "pip install --user" is found ------------
 export PATH="$HOME/.local/bin:$PATH"
 
