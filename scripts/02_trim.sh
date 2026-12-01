@@ -15,7 +15,7 @@ source "$(dirname "$0")/config.sh"
 need cutadapt
 
 mkdir -p "$TRIM_DIR"
-ls "$DEMUX_DIR"/*_BC*.fq >/dev/null 2>&1 || die "No demultiplexed files. Run 01_demultiplex.sh first."
+[ "$(ls "$DEMUX_DIR"/*.fq 2>/dev/null | grep -vc "/unknown\.fq$")" -gt 0 ] || die "No demultiplexed files. Run 01_demultiplex.sh first."
 
 # Phred+64 -> Phred+33 converter (only applied when PHRED_INPUT=64)
 to_phred33() {
@@ -32,7 +32,8 @@ to_phred33() {
 
 printf "sample\treads_in\treads_kept\n" > "$TRIM_DIR/trim_summary.tsv"
 
-for fq in "$DEMUX_DIR"/*_BC*.fq; do
+for fq in "$DEMUX_DIR"/*.fq; do
+    [ "$(basename "$fq")" = unknown.fq ] && continue      # reads without a barcode: not a sample
     sample=$(basename "$fq" .fq)                      # e.g. FC20150701_1_BC09
     out="$TRIM_DIR/$sample.trim.fq.gz"
     log="$LOG_DIR/02_cutadapt_$sample.log"
