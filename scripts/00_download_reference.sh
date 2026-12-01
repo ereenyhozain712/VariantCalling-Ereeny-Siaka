@@ -6,8 +6,6 @@
 #  too big for Git (GitHub limit: 100 MB per file), so they are attached to the
 #  GitHub release REF_RELEASE_TAG of this repository. This script downloads the
 #  missing ones into refgenome/. Files already present are not downloaded again.
-#  (Backup if the release is not available: 00_prepare_reference.sh rebuilds
-#   the reference from Ensembl, ~1 h.)
 # =============================================================================
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
