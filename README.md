@@ -79,7 +79,7 @@ If something went wrong, the full log of the run is `results/logs/main.log` (see
 | 9 | Functional annotation **(bonus)**: effect of each SNP on genes (missense, synonymous, intron, …) and its impact | SnpEff | `scripts/06_annotate_snpeff.sh` |
 | 10 | One combined QC report + run summary | MultiQC | `scripts/07_report.sh` |
 
-Every step is described in detail, with its possible errors, in **[WIKI.md](WIKI.md)**.
+Every step is described in detail, with its possible errors, in **[WIKI](https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka/wiki)**.
 
 ---
 
