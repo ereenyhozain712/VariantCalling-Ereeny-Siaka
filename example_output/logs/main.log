@@ -1,0 +1,251 @@
+[2026-11-30 20:32:27] BVG-7003 variant-calling pipeline  (repository: /home/skone/VariantCalling-Ereeny-Siaka)
+[2026-11-30 20:32:27] Command: bash main.sh 
+[2026-11-30 20:32:27] Software and input data OK
+
+[2026-11-30 20:32:27] ==================== Step 0 - Reference genome (download if missing) ====================
+[20:32:27] Downloading 7 reference file(s) from https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka/releases/tag/reference-genome-v1
+[20:32:27]   Gmax_275_v2.0.fa ...
+[20:32:49]   Gmax_275_v2.0.fa.fai ...
+[20:32:50]   Gmax_275_v2.0.fa.amb ...
+[20:32:50]   Gmax_275_v2.0.fa.ann ...
+[20:32:51]   Gmax_275_v2.0.fa.bwt ...
+[20:33:38]   Gmax_275_v2.0.fa.pac ...
+[20:33:52]   Gmax_275_v2.0.fa.sa ...
+[20:34:25] Reference ready:
+-rw-r--r-- 1 skone skone 949M Nov 30 20:32 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa
+-rw-r--r-- 1 skone skone 253K Nov 30 20:32 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa.amb
+-rw-r--r-- 1 skone skone  42K Nov 30 20:32 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa.ann
+-rw-r--r-- 1 skone skone 934M Nov 30 20:33 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa.bwt
+-rw-r--r-- 1 skone skone  36K Nov 30 20:32 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa.fai
+-rw-r--r-- 1 skone skone 234M Nov 30 20:33 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa.pac
+-rw-r--r-- 1 skone skone 467M Nov 30 20:34 /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa.sa
+[2026-11-30 20:34:25] Step 0 done in 118 s
+
+[2026-11-30 20:34:25] ==================== Step 1 - FastQC on raw reads ====================
+[20:34:25] FastQC on 1 file(s) ...
+[20:34:28] Done. Reports: /home/skone/VariantCalling-Ereeny-Siaka/results/qc/fastqc_raw/
+[2026-11-30 20:34:28] Step 1 done in 3 s
+
+[2026-11-30 20:34:28] ==================== Step 2 - Demultiplexing (sabre) ====================
+[20:34:28] Demultiplexing FC20150701_1.fq.gz with 48 barcodes ...
+[20:34:29] Done. Reads per sample (top 5 and unknown):
+unknown.fq            141672
+FC20150701_1_BC54.fq  4154
+FC20150701_1_BC26.fq  3708
+FC20150701_1_BC42.fq  3211
+FC20150701_1_BC62.fq  3170
+FC20150701_1_BC22.fq  3164
+unknown.fq	141672
+[20:34:29] Note: many 'unknown' reads is NORMAL here: the sequencing run contained more
+[20:34:29]       samples than the 48 barcodes listed in the barcode file.
+[20:34:29] Full table: /home/skone/VariantCalling-Ereeny-Siaka/results/01_demux/reads_per_sample.tsv
+[2026-11-30 20:34:29] Step 2 done in 1 s
+
+[2026-11-30 20:34:29] ==================== Step 3 - Quality conversion + trimming (cutadapt) ====================
+[20:34:29] cutadapt  FC20150701_1_BC09
+[20:34:29] cutadapt  FC20150701_1_BC10
+[20:34:30] cutadapt  FC20150701_1_BC11
+[20:34:30] cutadapt  FC20150701_1_BC12
+[20:34:30] cutadapt  FC20150701_1_BC13
+[20:34:30] cutadapt  FC20150701_1_BC14
+[20:34:30] cutadapt  FC20150701_1_BC15
+[20:34:30] cutadapt  FC20150701_1_BC16
+[20:34:30] cutadapt  FC20150701_1_BC17
+[20:34:30] cutadapt  FC20150701_1_BC18
+[20:34:30] cutadapt  FC20150701_1_BC19
+[20:34:30] cutadapt  FC20150701_1_BC20
+[20:34:31] cutadapt  FC20150701_1_BC21
+[20:34:31] cutadapt  FC20150701_1_BC22
+[20:34:31] cutadapt  FC20150701_1_BC23
+[20:34:31] cutadapt  FC20150701_1_BC24
+[20:34:31] cutadapt  FC20150701_1_BC25
+[20:34:31] cutadapt  FC20150701_1_BC26
+[20:34:31] cutadapt  FC20150701_1_BC27
+[20:34:31] cutadapt  FC20150701_1_BC28
+[20:34:31] cutadapt  FC20150701_1_BC29
+[20:34:32] cutadapt  FC20150701_1_BC30
+[20:34:32] cutadapt  FC20150701_1_BC31
+[20:34:32] cutadapt  FC20150701_1_BC32
+[20:34:32] cutadapt  FC20150701_1_BC41
+[20:34:32] cutadapt  FC20150701_1_BC42
+[20:34:32] cutadapt  FC20150701_1_BC43
+[20:34:32] cutadapt  FC20150701_1_BC44
+[20:34:32] cutadapt  FC20150701_1_BC45
+[20:34:32] cutadapt  FC20150701_1_BC46
+[20:34:33] cutadapt  FC20150701_1_BC47
+[20:34:33] cutadapt  FC20150701_1_BC48
+[20:34:33] cutadapt  FC20150701_1_BC49
+[20:34:33] cutadapt  FC20150701_1_BC50
+[20:34:33] cutadapt  FC20150701_1_BC51
+[20:34:33] cutadapt  FC20150701_1_BC52
+[20:34:33] cutadapt  FC20150701_1_BC53
+[20:34:33] cutadapt  FC20150701_1_BC54
+[20:34:33] cutadapt  FC20150701_1_BC55
+[20:34:34] cutadapt  FC20150701_1_BC56
+[20:34:34] cutadapt  FC20150701_1_BC57
+[20:34:34] cutadapt  FC20150701_1_BC58
+[20:34:34] cutadapt  FC20150701_1_BC59
+[20:34:34] cutadapt  FC20150701_1_BC60
+[20:34:34] cutadapt  FC20150701_1_BC61
+[20:34:34] cutadapt  FC20150701_1_BC62
+[20:34:34] cutadapt  FC20150701_1_BC63
+[20:34:34] cutadapt  FC20150701_1_BC64
+[20:34:34] Done. Summary: /home/skone/VariantCalling-Ereeny-Siaka/results/02_trimmed/trim_summary.tsv
+sample             reads_in  reads_kept
+FC20150701_1_BC09  1735      1539
+FC20150701_1_BC10  1942      1745
+FC20150701_1_BC11  2140      1922
+FC20150701_1_BC12  3147      2808
+FC20150701_1_BC13  1775      1593
+[2026-11-30 20:34:34] Step 3 done in 5 s
+
+[2026-11-30 20:34:34] ==================== Step 4 - FastQC on trimmed reads ====================
+[20:34:34] FastQC on 48 file(s) ...
+[20:35:01] Done. Reports: /home/skone/VariantCalling-Ereeny-Siaka/results/qc/fastqc_trimmed/
+[2026-11-30 20:35:01] Step 4 done in 27 s
+
+[2026-11-30 20:35:01] ==================== Step 5 - Alignment (bwa mem + samtools) ====================
+[20:35:01] Reference OK: /home/skone/VariantCalling-Ereeny-Siaka/refgenome/Gmax_275_v2.0.fa
+[20:35:01] bwa mem  FC20150701_1_BC09
+[20:35:02] bwa mem  FC20150701_1_BC10
+[20:35:02] bwa mem  FC20150701_1_BC11
+[20:35:03] bwa mem  FC20150701_1_BC12
+[20:35:04] bwa mem  FC20150701_1_BC13
+[20:35:04] bwa mem  FC20150701_1_BC14
+[20:35:05] bwa mem  FC20150701_1_BC15
+[20:35:06] bwa mem  FC20150701_1_BC16
+[20:35:06] bwa mem  FC20150701_1_BC17
+[20:35:07] bwa mem  FC20150701_1_BC18
+[20:35:08] bwa mem  FC20150701_1_BC19
+[20:35:09] bwa mem  FC20150701_1_BC20
+[20:35:09] bwa mem  FC20150701_1_BC21
+[20:35:10] bwa mem  FC20150701_1_BC22
+[20:35:11] bwa mem  FC20150701_1_BC23
+[20:35:12] bwa mem  FC20150701_1_BC24
+[20:35:13] bwa mem  FC20150701_1_BC25
+[20:35:14] bwa mem  FC20150701_1_BC26
+[20:35:15] bwa mem  FC20150701_1_BC27
+[20:35:16] bwa mem  FC20150701_1_BC28
+[20:35:18] bwa mem  FC20150701_1_BC29
+[20:35:19] bwa mem  FC20150701_1_BC30
+[20:35:20] bwa mem  FC20150701_1_BC31
+[20:35:20] bwa mem  FC20150701_1_BC32
+[20:35:21] bwa mem  FC20150701_1_BC41
+[20:35:22] bwa mem  FC20150701_1_BC42
+[20:35:23] bwa mem  FC20150701_1_BC43
+[20:35:23] bwa mem  FC20150701_1_BC44
+[20:35:24] bwa mem  FC20150701_1_BC45
+[20:35:25] bwa mem  FC20150701_1_BC46
+[20:35:25] bwa mem  FC20150701_1_BC47
+[20:35:26] bwa mem  FC20150701_1_BC48
+[20:35:27] bwa mem  FC20150701_1_BC49
+[20:35:28] bwa mem  FC20150701_1_BC50
+[20:35:28] bwa mem  FC20150701_1_BC51
+[20:35:29] bwa mem  FC20150701_1_BC52
+[20:35:30] bwa mem  FC20150701_1_BC53
+[20:35:31] bwa mem  FC20150701_1_BC54
+[20:35:32] bwa mem  FC20150701_1_BC55
+[20:35:33] bwa mem  FC20150701_1_BC56
+[20:35:33] bwa mem  FC20150701_1_BC57
+[20:35:34] bwa mem  FC20150701_1_BC58
+[20:35:35] bwa mem  FC20150701_1_BC59
+[20:35:36] bwa mem  FC20150701_1_BC60
+[20:35:37] bwa mem  FC20150701_1_BC61
+[20:35:38] bwa mem  FC20150701_1_BC62
+[20:35:39] bwa mem  FC20150701_1_BC63
+[20:35:40] bwa mem  FC20150701_1_BC64
+[20:35:41] Done. 48 BAM files listed in /home/skone/VariantCalling-Ereeny-Siaka/results/03_bam/bamlist.txt
+sample  total  mapped  percent_mapped
+BC09    1543   1510    97.86
+BC10    1746   1704    97.59
+BC11    1931   1887    97.72
+BC12    2813   2739    97.37
+BC13    1596   1554    97.37
+[2026-11-30 20:35:41] Step 5 done in 40 s
+
+[2026-11-30 20:35:41] ==================== Step 6 - BAM post-processing (clean / dedup) ====================
+[20:35:41] Cleaning BAM files (samtools view -F 0x104; duplicate removal: no)
+[20:35:44] Done. Summary: /home/skone/VariantCalling-Ereeny-Siaka/results/03_bam/postprocessing_summary_mqc.tsv
+Sample             Alignments before cleaning  Alignments after cleaning  Removed  Duplicates removed
+FC20150701_1_BC09  1543                        1510                       33       0
+FC20150701_1_BC10  1746                        1704                       42       0
+FC20150701_1_BC11  1931                        1887                       44       0
+FC20150701_1_BC12  2813                        2739                       74       0
+FC20150701_1_BC13  1596                        1554                       42       0
+[2026-11-30 20:35:44] Step 6 done in 3 s
+
+[2026-11-30 20:35:44] ==================== Step 7 - Variant calling (bcftools) ====================
+[20:35:44] bcftools mpileup | bcftools call  on 48 BAM files ...
+[20:36:09] Done: /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/raw_variants.vcf.gz
+[20:36:09] Samples in VCF: 48
+number of samples:                 48
+number of records:                 5622
+number of no-ALTs:                 0
+number of SNPs:                    4653
+number of MNPs:                    0
+number of indels:                  969
+number of others:                  0
+number of multiallelic sites:      35
+number of multiallelic SNP sites:  0
+[2026-11-30 20:36:09] Step 7 done in 25 s
+
+[2026-11-30 20:36:09] ==================== Step 8 - Filtering + genotype table (bcftools) ====================
+[20:36:09] Filtering (one filter at a time) ...
+Filter step                                 Variants
+0. Raw variants (SNPs + indels)                 5622
+1. Bi-allelic SNPs                              4653
+2. + QUAL >= 30                                  743
+3. + total depth DP >= 10                        205
+4. + missing data <= 0.8                         159
+5. + MAF >= 0   (final)                          159
+
+[20:36:09] Final SNP set : /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps.vcf.gz  (159 SNPs)
+[20:36:09] Genotype table: /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps_genotypes.tsv
+[20:36:09] Per-sample QC : /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps_per_sample.tsv
+[2026-11-30 20:36:09] Step 8 done in 0 s
+
+[2026-11-30 20:36:09] ==================== Step 9 - Functional annotation (SnpEff, bonus) ====================
+[20:36:09] Gene annotation: /home/skone/VariantCalling-Ereeny-Siaka/annotation/Glycine_max.Glycine_max_v2.1.63.gff3.gz
+[20:36:14] GFF features on reference sequences: 1328989
+[20:36:14] Building SnpEff database custom_Gmax_275_v2.0 (a few minutes, only the first time) ...
+[20:38:54] Annotating 159 SNPs ...
+[20:39:10] Done. Annotated VCF: /home/skone/VariantCalling-Ereeny-Siaka/results/05_annotation/annotated_snps.vcf.gz
+[20:39:10] Impact of the SNPs:
+MODIFIER	140
+MODERATE	16
+LOW	3
+[2026-11-30 20:39:10] Step 9 done in 181 s
+
+[2026-11-30 20:39:10] ==================== Step 10 - MultiQC report + summary ====================
+[20:39:10] MultiQC ...
+[20:39:15] Done. Report: /home/skone/VariantCalling-Ereeny-Siaka/results/qc/multiqc/multiqc_report.html
+Pipeline summary - 2026-11-30 20:39:15
+
+Reads assigned to samples : 108328
+Unknown reads             : 141672
+Reads kept after trimming : 97200
+Mapping rate (all samples): 97.29 %
+
+Filter step                                 Variants
+0. Raw variants (SNPs + indels)                 5622
+1. Bi-allelic SNPs                              4653
+2. + QUAL >= 30                                  743
+3. + total depth DP >= 10                        205
+4. + missing data <= 0.8                         159
+5. + MAF >= 0   (final)                          159
+
+SnpEff impact of the filtered SNPs:
+MODIFIER	140
+MODERATE	16
+LOW	3
+
+Main results:
+  /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/raw_variants.vcf.gz
+  /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps.vcf.gz
+  /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps_genotypes.tsv
+  /home/skone/VariantCalling-Ereeny-Siaka/results/05_annotation/annotated_snps.vcf.gz
+  /home/skone/VariantCalling-Ereeny-Siaka/results/qc/multiqc/multiqc_report.html
+  /home/skone/VariantCalling-Ereeny-Siaka/results/logs/main.log
+[2026-11-30 20:39:15] Step 10 done in 5 s
+
+[2026-11-30 20:39:15] Pipeline finished successfully in 408 s.

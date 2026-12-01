@@ -1,0 +1,27 @@
+Pipeline summary - 2026-11-30 20:39:15
+
+Reads assigned to samples : 108328
+Unknown reads             : 141672
+Reads kept after trimming : 97200
+Mapping rate (all samples): 97.29 %
+
+Filter step                                 Variants
+0. Raw variants (SNPs + indels)                 5622
+1. Bi-allelic SNPs                              4653
+2. + QUAL >= 30                                  743
+3. + total depth DP >= 10                        205
+4. + missing data <= 0.8                         159
+5. + MAF >= 0   (final)                          159
+
+SnpEff impact of the filtered SNPs:
+MODIFIER	140
+MODERATE	16
+LOW	3
+
+Main results:
+  /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/raw_variants.vcf.gz
+  /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps.vcf.gz
+  /home/skone/VariantCalling-Ereeny-Siaka/results/04_vcf/filtered_snps_genotypes.tsv
+  /home/skone/VariantCalling-Ereeny-Siaka/results/05_annotation/annotated_snps.vcf.gz
+  /home/skone/VariantCalling-Ereeny-Siaka/results/qc/multiqc/multiqc_report.html
+  /home/skone/VariantCalling-Ereeny-Siaka/results/logs/main.log

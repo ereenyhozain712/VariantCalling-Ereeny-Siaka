@@ -1,0 +1,7 @@
+Filter step                                 Variants
+0. Raw variants (SNPs + indels)                 5622
+1. Bi-allelic SNPs                              4653
+2. + QUAL >= 30                                  743
+3. + total depth DP >= 10                        205
+4. + missing data <= 0.8                         159
+5. + MAF >= 0   (final)                          159
