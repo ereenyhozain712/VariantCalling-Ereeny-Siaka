@@ -22,6 +22,45 @@ On the first run, step 0 downloads the reference genome and its BWA index (7 fil
 
 **Example input / output:** the test dataset is in [`data/`](data/); the results of our own run on it (VCF files, annotation, MultiQC report, log) are in [`example_output/`](example_output/), so they can be checked without running anything.
 
+## After the run: check the results
+
+When the last line on screen is **`Pipeline finished successfully`**, everything is in `results/`. From the repository folder:
+
+**1. Summary of the whole run** (reads, mapping rate, filter funnel, SnpEff impacts, list of result files)
+```bash
+cat results/SUMMARY.txt
+```
+
+**2. The VCF files** (main result)
+```bash
+V=results/04_vcf/filtered_snps.vcf.gz
+bcftools view -H $V | wc -l                                  # number of final SNPs (159 with the test data)
+bcftools query -l $V | tr '\n' ' '; echo                     # the 48 sample names
+bcftools view -H $V | head -3 | cut -f1-10                   # first SNPs: 9 fixed columns + first sample
+bcftools query -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT]\n' $V | head -5 | cut -f1-10   # genotypes (0/0, 1/1, 0/1, ./.)
+cat results/04_vcf/filter_funnel.txt                         # variants left after each filter
+```
+The same genotypes as a table (opens in Excel): `results/04_vcf/filtered_snps_genotypes.tsv`.
+All variants before filtering (SNPs + indels): `results/04_vcf/raw_variants.vcf.gz`.
+
+Annotated SNPs (SnpEff, bonus): effect, impact and gene of each SNP
+```bash
+bcftools query -f '%CHROM\t%POS\t%INFO/ANN\n' results/05_annotation/annotated_snps.vcf.gz | cut -d'|' -f1-4 | head
+cat results/05_annotation/impact_count.tsv
+```
+
+**3. The MultiQC report** (quality control of every step in one page) and the SnpEff report — open them in a web browser:
+
+| System | MultiQC | SnpEff |
+|---|---|---|
+| Windows (WSL) | `explorer.exe "$(wslpath -w results/qc/multiqc/multiqc_report.html)"` | `explorer.exe "$(wslpath -w results/05_annotation/snpeff_summary.html)"` |
+| macOS | `open results/qc/multiqc/multiqc_report.html` | `open results/05_annotation/snpeff_summary.html` |
+| Linux | `xdg-open results/qc/multiqc/multiqc_report.html` | `xdg-open results/05_annotation/snpeff_summary.html` |
+
+In MultiQC: *General Statistics* (one row per sample), *FastQC* (raw vs trimmed reads: adapters removed), *Cutadapt* (reads kept), *Samtools* (≈ 97 % mapped), *BAM post-processing* (cleaning), *Bcftools* (raw variants vs filtered SNPs, Ts/Tv 1.69 → 2.00), *SnpEff* (effects of the SNPs).
+
+If something went wrong, the full log of the run is `results/logs/main.log` (see §6).
+
 ---
 
 ## 1. Purpose and functionality
@@ -52,7 +91,6 @@ Every step is described in detail, with its possible errors, in **[WIKI.md](WIKI
 ├── scripts/
 │   ├── config.sh                 # all paths and parameters (the only file to edit)
 │   ├── 00_download_reference.sh  # step 0  - reference genome from the GitHub release
-│   ├── 00_prepare_reference.sh   # (backup, not run) rebuild the reference from Ensembl, ~1 h
 │   ├── fastqc.sh                 # steps 1 and 4 - FastQC (raw / trimmed reads)
 │   ├── 01_demultiplex.sh         # step 2  - sabre
 │   ├── 02_trim.sh                # step 3  - Phred conversion + cutadapt
