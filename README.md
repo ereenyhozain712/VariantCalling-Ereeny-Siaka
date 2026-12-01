@@ -36,8 +36,8 @@ cat results/SUMMARY.txt
 V=results/04_vcf/filtered_snps.vcf.gz
 bcftools view -H $V | wc -l                                  # number of final SNPs (159 with the test data)
 bcftools query -l $V | tr '\n' ' '; echo                     # the 48 sample names
-bcftools view -H $V | head -3 | cut -f1-10                   # first SNPs: 9 fixed columns + first sample
-bcftools query -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT]\n' $V | head -5 | cut -f1-10   # genotypes (0/0, 1/1, 0/1, ./.)
+bcftools view -H $V | head -30 | cut -f1-10                   # first SNPs: 9 fixed columns + first sample
+bcftools query -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT]\n' $V | head -30 | cut -f1-10   # genotypes (0/0, 1/1, 0/1, ./.)
 cat results/04_vcf/filter_funnel.txt                         # variants left after each filter
 ```
 The same genotypes as a table (opens in Excel): `results/04_vcf/filtered_snps_genotypes.tsv`.
