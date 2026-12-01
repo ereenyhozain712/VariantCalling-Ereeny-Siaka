@@ -21,13 +21,13 @@
 #    6    BAM post-processing (clean, opt. dedup)       main.sh
 #    7    Variant calling (bcftools mpileup | call)     scripts/04_call_variants.sh
 #    8    Filtering + genotype table                    scripts/05_filter_variants.sh
-#    9    Functional annotation (SnpEff, optional)      main.sh
+#    9    Functional annotation (SnpEff, bonus)         main.sh  (automatic if annotation/*.gff3* exists)
 #   10    MultiQC report + run summary                  main.sh
 #
 #  Options:
 #    --from N            restart from step N (e.g. after fixing an error)
 #    --rmdup             remove PCR duplicates in step 6 (NOT advised for GBS)
-#    --snpeff-gff FILE   annotate with a custom SnpEff database built from REF + GFF3
+#    --snpeff-gff FILE   use this GFF3 instead of the one in annotation/
 #    --snpeff-db NAME    annotate with a prebuilt SnpEff database
 #    --chr-map FILE      rename chromosomes (old<TAB>new) before SnpEff
 #    -h, --help          show this help
@@ -45,7 +45,7 @@ SCRIPTS="$ROOT/scripts"                                 # step scripts + config.
 REF_RELEASE_TAG="reference-genome-v1"  # GitHub release holding the 7 reference files
 CLEAN_FLAGS="0x104"                    # step 6: remove unmapped (0x4) + secondary (0x100) alignments
 REMOVE_DUPLICATES=0                    # step 6: 1 = samtools markdup -r (keep 0 for GBS)
-SNPEFF_GFF=""; SNPEFF_DB=""; CHR_MAP=""; SNPEFF_MEM="4g"
+SNPEFF_GFF=""; SNPEFF_DB=""; CHR_MAP=""; SNPEFF_MEM="6g"   # Java memory for SnpEff
 FROM=0
 
 usage() { sed -n '2,36p' "$0" | sed 's/^#\{1\} \{0,1\}//'; }
@@ -150,7 +150,6 @@ download_reference() {
 step0_checks() {
     # Software (all installed by: conda env create -f environment.yml)
     local tools=(fastqc multiqc sabre cutadapt bwa samtools bcftools curl) missing=()
-    [[ -n "$SNPEFF_GFF$SNPEFF_DB" ]] && tools+=(snpEff)
     for t in "${tools[@]}"; do command -v "$t" >/dev/null 2>&1 || missing+=("$t"); done
     [[ ${#missing[@]} -eq 0 ]] || die "Missing software: ${missing[*]}. Did you run: conda activate varcall ?"
     log "Software OK: $(samtools --version | head -1), $(bcftools --version | head -1), cutadapt $(cutadapt --version)"
@@ -254,41 +253,80 @@ run_step 7 "Variant calling (scripts/04_call_variants.sh)" run_script 04_call_va
 run_step 8 "Filtering + genotype table (scripts/05_filter_variants.sh)" run_script 05_filter_variants.sh
 
 ###############################################################################
-# STEP 9 — Functional annotation with SnpEff (bonus, optional)
-#   --snpeff-gff FILE : build a local database from REF + GFF3 (same chromosome names)
-#   --snpeff-db NAME  : prebuilt database (+ --chr-map if chromosome names differ)
+# STEP 9 — Functional annotation with SnpEff (bonus)
+#   Predicts the effect of each SNP on genes (intergenic, intron, synonymous,
+#   missense, stop gained ...) and its impact (HIGH/MODERATE/LOW/MODIFIER).
+#   Runs AUTOMATICALLY when a gene annotation (GFF3) is in annotation/:
+#     a SnpEff database is built from the reference FASTA + this GFF3, then the
+#     filtered SNPs are annotated. Other choices: --snpeff-gff FILE, or
+#     --snpeff-db NAME (prebuilt database, + --chr-map if names differ).
+#   Chromosome names: if the GFF uses 1, 2 ... and the FASTA Chr01, Chr02 ...
+#   (Ensembl vs Phytozome), the GFF names are converted automatically.
+#   This step is a bonus: if it fails, a WARNING is written and the pipeline
+#   still finishes (the VCF of step 8 is not affected).
 ###############################################################################
 step9_snpeff() {
+    # Which annotation? (option, or the first GFF3 found in annotation/)
     if [[ -z "$SNPEFF_GFF$SNPEFF_DB" ]]; then
-        log "No --snpeff-gff / --snpeff-db given: annotation skipped (optional bonus step)"; return 0
+        SNPEFF_GFF="$(ls "$ROOT"/annotation/*.gff3.gz "$ROOT"/annotation/*.gff3 "$ROOT"/annotation/*.gff.gz "$ROOT"/annotation/*.gff 2>/dev/null | head -1 || true)"
     fi
-    local vcf="$VCF_DIR/filtered_snps.vcf.gz" in db cfg=()
+    if [[ -z "$SNPEFF_GFF$SNPEFF_DB" ]]; then
+        log "No gene annotation in annotation/ and no --snpeff-db: annotation skipped"; return 0
+    fi
+    command -v snpEff >/dev/null 2>&1 || { warn "snpEff not installed (conda env update -f environment.yml): annotation skipped"; return 0; }
+
+    local vcf="$VCF_DIR/filtered_snps.vcf.gz" in db cfg=() dbdir n
     mkdir -p "$ANN_DIR"; in="$vcf"
     if [[ -n "$CHR_MAP" ]]; then
-        bcftools annotate --rename-chrs "$CHR_MAP" -Oz -o "$ANN_DIR/renamed.vcf.gz" "$vcf"; in="$ANN_DIR/renamed.vcf.gz"
+        bcftools annotate --rename-chrs "$CHR_MAP" -Oz -o "$ANN_DIR/renamed.vcf.gz" "$vcf" \
+            || { warn "chromosome renaming failed: annotation skipped"; return 0; }
+        in="$ANN_DIR/renamed.vcf.gz"
     fi
+
     if [[ -n "$SNPEFF_GFF" ]]; then
-        [[ -s "$SNPEFF_GFF" ]] || die "GFF file not found: $SNPEFF_GFF"
+        [[ -s "$SNPEFF_GFF" ]] || { warn "GFF file not found: $SNPEFF_GFF - annotation skipped"; return 0; }
         db="custom_$(basename "${REF%.*}")"
-        mkdir -p "$ANN_DIR/snpeff_data/$db"
-        ln -sf "$REF" "$ANN_DIR/snpeff_data/$db/sequences.fa"
-        gzip -cdf "$SNPEFF_GFF" > "$ANN_DIR/snpeff_data/$db/genes.gff"
+        dbdir="$ANN_DIR/snpeff_data/$db"
+        mkdir -p "$dbdir"
         printf "data.dir = %s/\n%s.genome : %s\n" "$ANN_DIR/snpeff_data" "$db" "$db" > "$ANN_DIR/snpeff_data/snpEff.config"
         cfg=(-c "$ANN_DIR/snpeff_data/snpEff.config")
-        log "Building SnpEff database $db"
-        snpEff -Xmx"$SNPEFF_MEM" build "${cfg[@]}" -gff3 -noCheckCds -noCheckProtein -v "$db" > "$LOG_DIR/06_snpeff_build.log" 2>&1
+        if [[ ! -s "$dbdir/snpEffectPredictor.bin" ]]; then
+            log "Gene annotation: $SNPEFF_GFF"
+            ln -sf "$REF" "$dbdir/sequences.fa"
+            # GFF chromosome names -> FASTA names when they differ only by "Chr" + 2 digits (1 -> Chr01)
+            gzip -cdf "$SNPEFF_GFF" | awk -F'\t' -v OFS='\t' '
+                NR == FNR { inref[$1] = 1; next }
+                function fix(x,  c) { if (!(x in inref) && x ~ /^[0-9]+$/) { c = sprintf("Chr%02d", x); if (c in inref) return c }; return x }
+                /^##sequence-region/ { split($0, a, " "); a[2] = fix(a[2]); print a[1], a[2], a[3], a[4]; next }
+                /^#/ { print; next }
+                { $1 = fix($1); print }' "$REF.fai" - > "$dbdir/genes.gff"
+            n=$(awk -F'\t' 'NR==FNR{inref[$1]=1; next} !/^#/ && ($1 in inref){c++} END{print c+0}' "$REF.fai" "$dbdir/genes.gff")
+            log "GFF features on reference sequences: $n"
+            [[ "$n" -gt 0 ]] || { warn "GFF chromosome names do not match the reference: annotation skipped"; return 0; }
+            log "Building SnpEff database $db (a few minutes, done only once)"
+            snpEff -Xmx"$SNPEFF_MEM" build "${cfg[@]}" -gff3 -noCheckCds -noCheckProtein -v "$db" \
+                > "$LOG_DIR/06_snpeff_build.log" 2>&1 \
+                || { warn "SnpEff database build failed - see $LOG_DIR/06_snpeff_build.log (memory? raise SNPEFF_MEM)"; return 0; }
+        fi
     else
         db="$SNPEFF_DB"
     fi
+
     log "Annotating $(bcftools view -H "$in" | wc -l | tr -d ' ') SNPs with database $db"
     bcftools view "$in" \
       | snpEff -Xmx"$SNPEFF_MEM" ann "${cfg[@]}" -stats "$ANN_DIR/snpeff_summary.html" \
                -csvStats "$ANN_DIR/snpeff_summary.csv" "$db" 2> "$LOG_DIR/06_snpeff.log" \
-      | bcftools view -Oz -o "$ANN_DIR/annotated_snps.vcf.gz"
+      | bcftools view -Oz -o "$ANN_DIR/annotated_snps.vcf.gz" \
+      || { warn "SnpEff annotation failed - see $LOG_DIR/06_snpeff.log"; return 0; }
     bcftools index -f "$ANN_DIR/annotated_snps.vcf.gz"
     rm -f "$ANN_DIR/renamed.vcf.gz"
-    bcftools query -f '%INFO/ANN\n' "$ANN_DIR/annotated_snps.vcf.gz" | cut -d'|' -f2,3 | sort | uniq -c | sort -k1,1nr \
-        > "$ANN_DIR/effects_count.txt" || true
+
+    # Small tables for the report: effects and impacts of the SNPs
+    bcftools query -f '%INFO/ANN\n' "$ANN_DIR/annotated_snps.vcf.gz" | cut -d'|' -f2 | tr '&' '\n' \
+        | sort | uniq -c | sort -k1,1nr | awk '{print $2"\t"$1}' > "$ANN_DIR/effects_count.tsv" || true
+    bcftools query -f '%INFO/ANN\n' "$ANN_DIR/annotated_snps.vcf.gz" | cut -d'|' -f3 \
+        | sort | uniq -c | sort -k1,1nr | awk '{print $2"\t"$1}' > "$ANN_DIR/impact_count.tsv" || true
+    log "Most frequent effects:"; head -5 "$ANN_DIR/effects_count.tsv" | sed 's/^/    /'
     log "Annotated VCF: $ANN_DIR/annotated_snps.vcf.gz | report: $ANN_DIR/snpeff_summary.html"
 }
 run_step 9 "Functional annotation (SnpEff)" step9_snpeff
