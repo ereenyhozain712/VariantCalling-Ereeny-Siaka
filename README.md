@@ -1,1 +1,193 @@
+# BVG-7003 · Assignment 2 — Automated variant-calling pipeline (FASTQ → VCF)
+
+**Group members:** _Ereeny Hozain · Siaka Yonawa Kone ·_
+
+One command, `bash main.sh`, takes the raw sequencing reads in `data/` and produces a filtered VCF of SNPs (plus a genotype table, QC reports and logs), with no manual intervention. `main.sh` is short: it runs the step scripts of `scripts/` in order (one small script per step), stops at the first error and writes a log. All paths and parameters are in `scripts/config.sh`.
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka.git
+cd VariantCalling-Ereeny-Siaka
+conda env create -f environment.yml || conda env update -f environment.yml
+conda activate varcall
+bash main.sh
+```
+
+On the first run, step 0 downloads the reference genome and its BWA index (7 files, 2.7 GB) from this repository's GitHub release **`reference-genome-v1`** into `refgenome/` (the files are too large for Git), then runs every step, including the SnpEff annotation (bonus). Main results: `results/04_vcf/filtered_snps.vcf.gz` and `results/05_annotation/annotated_snps.vcf.gz`; short summary: `results/SUMMARY.txt`.
+
+---
+
+## 1. Purpose and functionality
+
+| Step | What | Tool(s) | Done by |
+|---|---|---|---|
+| 0 | Checks software and input data (`main.sh`); downloads the reference from the GitHub release if missing | curl | `scripts/00_download_reference.sh` |
+| 1 | Quality control of the raw reads | FastQC | `scripts/fastqc.sh raw` |
+| 2 | Demultiplexing: one pooled FASTQ → one FASTQ per sample (barcode removed) | sabre | `scripts/01_demultiplex.sh` |
+| 3 | Phred+64 → Phred+33 conversion, adapter removal, 3′ quality trimming, length filter | awk, cutadapt | `scripts/02_trim.sh` |
+| 4 | Quality control of the trimmed reads | FastQC | `scripts/fastqc.sh trimmed` |
+| 5 | Alignment to the reference with read groups; sorting; indexing; mapping statistics | bwa mem, samtools | `scripts/03_map.sh` |
+| 6 | BAM post-processing: remove unmapped/secondary alignments, optional duplicate removal, re-index | samtools | `scripts/03b_clean_bam.sh` |
+| 7 | Joint variant calling (SNPs + indels) on all samples | bcftools mpileup + call | `scripts/04_call_variants.sh` |
+| 8 | Filtering (bi-allelic SNPs, QUAL, depth, missing data, MAF), genotype table, per-sample QC | bcftools | `scripts/05_filter_variants.sh` |
+| 9 | Functional annotation **(bonus)**: effect of each SNP on genes (missense, synonymous, intron, …) and its impact | SnpEff | `scripts/06_annotate_snpeff.sh` |
+| 10 | One combined QC report + run summary | MultiQC | `scripts/07_report.sh` |
+
+Every step is described in detail, with its possible errors, in **[WIKI.md](WIKI.md)**.
+
+---
+
+## 2. Repository structure
+
+```
 .
+├── main.sh                       # THE pipeline: runs all steps in order (bash main.sh)
+├── scripts/
+│   ├── config.sh                 # all paths and parameters (the only file to edit)
+│   ├── 00_download_reference.sh  # step 0  - reference genome from the GitHub release
+│   ├── fastqc.sh                 # steps 1 and 4 - FastQC (raw / trimmed reads)
+│   ├── 01_demultiplex.sh         # step 2  - sabre
+│   ├── 02_trim.sh                # step 3  - Phred conversion + cutadapt
+│   ├── 03_map.sh                 # step 5  - bwa mem + samtools sort/index/stats
+│   ├── 03b_clean_bam.sh          # step 6  - BAM cleaning (+ optional duplicate removal)
+│   ├── 04_call_variants.sh       # step 7  - bcftools mpileup | call
+│   ├── 05_filter_variants.sh     # step 8  - bcftools filters + tables
+│   ├── 06_annotate_snpeff.sh     # step 9  - SnpEff annotation (bonus)
+│   └── 07_report.sh              # step 10 - MultiQC + SUMMARY.txt
+├── data/
+│   ├── FC20150701_1.fq.gz            # test dataset: raw reads
+│   └── FC20150701_1_barcodes.txt     # test dataset: barcodes
+├── annotation/
+│   └── Glycine_max.Glycine_max_v2.1.<release>.gff3.gz   # soybean genes (Ensembl Plants), for SnpEff
+├── refgenome/                  # filled automatically from the release "reference-genome-v1"
+├── environment.yml             # conda environment (all software)
+├── README.md                   # this file
+└── WIKI.md                     # step-by-step documentation + troubleshooting
+```
+
+`results/` is created by the pipeline. Paths are never written as `/home/...`: `config.sh` finds the project folder from its own location, so the repository works wherever it is cloned.
+
+---
+
+## 3. Input and output files
+
+### Inputs
+
+| File | Format |
+|---|---|
+| `data/FC20150701_1.fq.gz` | FASTQ (gzip), single-end. 4 lines per read: `@name`, sequence, `+`, qualities. Test data: 250,000 Ion Torrent reads of 48 soybean lines, GBS with ApeKI, Phred+64 quality encoding. Each read starts with a sample barcode. |
+| `data/FC20150701_1_barcodes.txt` | Text, one sample per line: `BARCODE<TAB>output_file.fq` (sabre format). 48 samples (BC09 … BC64). |
+| `refgenome/Gmax_275_v2.0.fa` + `.fai .amb .ann .bwt .pac .sa` | Reference FASTA (soybean Williams 82, Wm82.a2.v1) + samtools index + BWA index. Downloaded automatically from the release `reference-genome-v1`. |
+| `annotation/*.gff3.gz` | Gene annotation (GFF3) of the same assembly (Ensembl Plants Glycine_max_v2.1 = Wm82.a2.v1), used by SnpEff. Ensembl names chromosomes `1…20`; `06_annotate_snpeff.sh` converts them to `Chr01…Chr20` automatically. |
+
+**Another dataset:** put the files in `data/` and change `RAW_FASTQ`, `BARCODES`, `REF`, `PHRED_INPUT` (33 for modern data), `ADAPTER` and `PLATFORM` in `scripts/config.sh`.
+
+### Outputs (`results/`)
+
+| File | Content |
+|---|---|
+| `04_vcf/raw_variants.vcf.gz` | All variant sites (SNPs + indels), one column per sample. FORMAT: `GT`, `PL`, `DP`, `AD`. |
+| `04_vcf/filtered_snps.vcf.gz` | **Final filtered SNPs (main result).** |
+| `04_vcf/filtered_snps_genotypes.tsv` | Table: `CHROM POS REF ALT QUAL` + one column per sample (`0/0`, `0/1`, `1/1`, `./.`). |
+| `04_vcf/filtered_snps_per_sample.tsv` | Per sample: hom-ref, hom-alt, het, missing, % missing, % het. |
+| `04_vcf/filter_funnel.txt` | Number of variants left after each filter. |
+| `04_vcf/*.stats.txt` | `bcftools stats` (Ts/Tv, SNP/indel counts, per sample). |
+| `01_demux/reads_per_sample.tsv` | Reads per sample after demultiplexing (+ unknown). |
+| `02_trimmed/trim_summary.tsv` | Reads in / kept per sample after cutadapt. |
+| `03_bam/*.bam` (+ `.bai`) | Sorted, cleaned, indexed alignments. |
+| `03_bam/mapping_summary.tsv`, `postprocessing_summary_mqc.tsv` (also shown in MultiQC), `*.flagstat.txt`, `*.stats.txt` | Mapping and post-processing statistics. |
+| `05_annotation/annotated_snps.vcf.gz` | **Filtered SNPs with SnpEff annotation** (INFO field `ANN`: effect, impact, gene). |
+| `05_annotation/snpeff_summary.html`, `effects_count.tsv`, `impact_count.tsv` | SnpEff report; number of SNPs per effect and per impact. |
+| `qc/fastqc_raw/`, `qc/fastqc_trimmed/` | FastQC reports. |
+| `qc/multiqc/multiqc_report.html` | One page with all QC (FastQC, cutadapt, samtools, bcftools, SnpEff). |
+| `logs/main.log` | **Main log** of the run (see §6). |
+| `SUMMARY.txt` | Key numbers of the run and list of main results. |
+
+---
+
+## 4. Dependencies and installation
+
+Software: FastQC, MultiQC, sabre, cutadapt, BWA, SAMtools, BCFtools, curl, and optionally SnpEff. All are installed by conda from `environment.yml`.
+
+```bash
+# conda (Miniforge), if not installed yet
+wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh
+bash Miniforge3-$(uname)-$(uname -m).sh -b
+~/miniforge3/bin/conda init bash && exec bash
+
+# environment
+conda env create -f environment.yml
+conda activate varcall          # every time you open a new terminal
+```
+
+Mac with Apple silicon: if the environment fails, use `CONDA_SUBDIR=osx-64 conda env create -f environment.yml`.
+Windows: use WSL (Ubuntu) and clone the repository in your Linux home (`~`), not in `/mnt/c/...` or OneDrive.
+
+---
+
+## 5. How to run the pipeline
+
+```bash
+bash main.sh                       # whole pipeline (steps 0 to 10)
+bash main.sh --from 7              # restart from step 7 (after fixing an error)
+bash main.sh --rmdup               # also remove PCR duplicates in step 6 (not advised for GBS)
+bash main.sh --from 9               # redo only the annotation and the report
+bash main.sh --help
+```
+
+### Parameters (in `scripts/config.sh`)
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| `THREADS` | 4 | CPU threads |
+| `PHRED_INPUT` | 64 | Quality encoding of the raw reads (test data = Phred+64, converted to Phred+33) |
+| `ADAPTER` | `AGATCGGAAGAGC` | 3′ adapter removed by cutadapt (`-a`) |
+| `QUAL_TRIM` | 20 | cutadapt `-q`: trim 3′ bases with quality < 20 |
+| `MIN_LEN` | 50 | cutadapt `-m`: discard reads < 50 bp after trimming |
+| `PLATFORM` | `IONTORRENT` | Platform in the BAM read group |
+| `MAPQ_MIN` | 20 | `mpileup -q`: ignore reads with mapping quality < 20 |
+| `BASEQ_MIN` | 20 | `mpileup -Q`: ignore bases with quality < 20 |
+| `MIN_QUAL` | 30 | Keep sites with QUAL ≥ 30 |
+| `MIN_DP` | 10 | Keep sites with total depth ≥ 10 |
+| `MAX_MISSING` | 0.8 | Keep sites with ≤ 80 % missing genotypes |
+| `MIN_MAF` | 0 | Minor-allele frequency filter (0 = off) |
+| `REF_RELEASE_TAG` | `reference-genome-v1` | GitHub release holding the 7 reference files (step 0) |
+| `CLEAN_FLAGS` | `0x104` | `samtools view -F`: alignments removed in step 6 (unmapped + secondary) |
+| `REMOVE_DUPLICATES` | 0 | 1 = remove PCR duplicates in step 6 (same as `bash main.sh --rmdup`); keep 0 for GBS |
+| `GFF` | first `annotation/*.gff3.gz` | Gene annotation used by SnpEff (step 9) |
+| `SNPEFF_MEM` | `6g` | Java memory for SnpEff (use `4g` on a small laptop) |
+
+### Expected results with the test dataset
+
+| Step | Result |
+|---|---|
+| Demultiplexing | 108,328 reads assigned (43 %), 141,672 unknown; 1,047 (BC50) to 4,154 (BC54) reads per sample |
+| Trimming | ~60 % of reads with adapter; 97,200 reads kept (90 %) |
+| Mapping | 97.3 % mapped (94.3–98.5 % per sample) |
+| Variant calling | 5,623 variants: 4,653 SNPs + 970 indels; Ts/Tv = 1.69 |
+| Filtering | **159 SNPs**; Ts/Tv = 2.00; mean missing per sample ≈ 52 %; heterozygosity ≈ 1.1 % |
+
+The many missing genotypes are normal for GBS with ~2,000 reads per sample: each sample covers a different subset of the restriction-site loci (see WIKI.md, step 8).
+
+---
+
+## 6. Log files and troubleshooting
+
+* `results/logs/main.log` – the whole run: start and duration of each step, key numbers, every **WARNING** and **ERROR**. If the pipeline stops, the last lines say which step failed and the command to restart from that step (`bash main.sh --from N`).
+* One log per tool and per sample in `results/logs/`: `00_download_reference.log`, `00_fastqc_raw.log`, `01_sabre.log`, `02_cutadapt_<sample>.log`, `02_fastqc_trimmed.log`, `03_bwa_<sample>.log`, `03_sort_<sample>.log`, `03_markdup_<sample>.log`, `04_mpileup.log`, `04_call.log`, `06_snpeff.log`, `07_multiqc.log`.
+
+| Message | Cause → solution |
+|---|---|
+| `Missing software: ... Did you run: conda activate varcall ?` | Environment not active → `conda activate varcall` |
+| `Download of ... failed` | No internet, or the repository is private → make it public, or download the 7 files from the Releases page into `refgenome/` |
+| `Missing reference file: ...` | Incomplete download → delete the incomplete file in `refgenome/` and run again |
+| `Killed` during step 5 | Not enough memory → close other programs, set `THREADS=2` in `config.sh` |
+| `$'\r': command not found` | A file was edited on Windows → `sed -i 's/\r$//' main.sh scripts/*.sh` |
+| `No SNP left after filtering` | Filters too strict → relax them in `config.sh` |
+| `WARNING: SnpEff database build failed` | Not enough memory → change `SNPEFF_MEM` in `scripts/config.sh` to fit your RAM, then `bash main.sh --from 9` (the VCF of step 8 is not affected) |
+| Very slow / path errors | Working in `/mnt/c/...` or OneDrive → clone into `~` |
+
+All errors and their solutions, step by step: **[WIKI.md](WIKI.md)**.
