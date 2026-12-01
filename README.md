@@ -16,6 +16,8 @@ conda activate varcall
 bash main.sh
 ```
 
+The `conda` line creates the environment `varcall` with all the software, or, if a `varcall` environment already exists (e.g. from the W11 exercise), **updates** it with the tools it is missing (SnpEff).
+
 On the first run, step 0 downloads the reference genome and its BWA index (7 files, 2.7 GB) from this repository's GitHub release **`reference-genome-v1`** into `refgenome/` (the files are too large for Git), then runs every step, including the SnpEff annotation (bonus). Main results: `results/04_vcf/filtered_snps.vcf.gz` and `results/05_annotation/annotated_snps.vcf.gz`; short summary: `results/SUMMARY.txt`.
 
 ---
@@ -48,6 +50,7 @@ Every step is described in detail, with its possible errors, in **[WIKI.md](WIKI
 ├── scripts/
 │   ├── config.sh                 # all paths and parameters (the only file to edit)
 │   ├── 00_download_reference.sh  # step 0  - reference genome from the GitHub release
+│   ├── 00_prepare_reference.sh   # (backup, not run) rebuild the reference from Ensembl, ~1 h
 │   ├── fastqc.sh                 # steps 1 and 4 - FastQC (raw / trimmed reads)
 │   ├── 01_demultiplex.sh         # step 2  - sabre
 │   ├── 02_trim.sh                # step 3  - Phred conversion + cutadapt
@@ -90,7 +93,7 @@ Every step is described in detail, with its possible errors, in **[WIKI.md](WIKI
 | File | Content |
 |---|---|
 | `04_vcf/raw_variants.vcf.gz` | All variant sites (SNPs + indels), one column per sample. FORMAT: `GT`, `PL`, `DP`, `AD`. |
-| `04_vcf/filtered_snps.vcf.gz` | **Final filtered SNPs (main result).** |
+| `04_vcf/filtered_snps.vcf.gz` | **Final filtered SNPs (main result).** Bi-allelic SNPs only: indels are removed on purpose in step 8 (Ion Torrent produces many false indels in homopolymers); they remain in `raw_variants.vcf.gz`. |
 | `04_vcf/filtered_snps_genotypes.tsv` | Table: `CHROM POS REF ALT QUAL` + one column per sample (`0/0`, `0/1`, `1/1`, `./.`). |
 | `04_vcf/filtered_snps_per_sample.tsv` | Per sample: hom-ref, hom-alt, het, missing, % missing, % het. |
 | `04_vcf/filter_funnel.txt` | Number of variants left after each filter. |
@@ -118,9 +121,10 @@ wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge
 bash Miniforge3-$(uname)-$(uname -m).sh -b
 ~/miniforge3/bin/conda init bash && exec bash
 
-# environment
-conda env create -f environment.yml
+# environment: create it, or update it if "varcall" already exists (e.g. from W11)
+conda env create -f environment.yml || conda env update -f environment.yml
 conda activate varcall          # every time you open a new terminal
+snpEff -version                 # check: all tools installed, including SnpEff
 ```
 
 Mac with Apple silicon: if the environment fails, use `CONDA_SUBDIR=osx-64 conda env create -f environment.yml`.
@@ -181,7 +185,8 @@ The many missing genotypes are normal for GBS with ~2,000 reads per sample: each
 
 | Message | Cause → solution |
 |---|---|
-| `Missing software: ... Did you run: conda activate varcall ?` | Environment not active → `conda activate varcall` |
+| `Missing software: ... Did you run: conda activate varcall ?` | Environment not active → `conda activate varcall`; still missing → `conda env update -f environment.yml` |
+| `WARNING: snpEff not installed` | Old `varcall` environment (W11) → `conda env update -f environment.yml`, then `bash main.sh --from 9` |
 | `Download of ... failed` | No internet, or the repository is private → make it public, or download the 7 files from the Releases page into `refgenome/` |
 | `Missing reference file: ...` | Incomplete download → delete the incomplete file in `refgenome/` and run again |
 | `Killed` during step 5 | Not enough memory → close other programs, set `THREADS=2` in `config.sh` |
