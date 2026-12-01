@@ -230,7 +230,7 @@ bash main.sh --help
 | Demultiplexing | 108,328 reads assigned (43 %), 141,672 unknown; 1,047 (BC50) to 4,154 (BC54) reads per sample |
 | Trimming | ~60 % of reads with adapter; 97,200 reads kept (90 %) |
 | Mapping | 97.3 % mapped (94.3–98.5 % per sample) |
-| Variant calling | 5,622 variants: 4,653 SNPs + 970 indels; Ts/Tv = 1.69 |
+| Variant calling | 5,622 variants: 4,653 SNPs + 969 indels; Ts/Tv = 1.69 |
 | Filtering | **159 SNPs**; Ts/Tv = 2.00; mean missing per sample ≈ 52 %; heterozygosity ≈ 1.1 % |
 
 The many missing genotypes are normal for GBS with ~2,000 reads per sample: each sample covers a different subset of the restriction-site loci (see **[WIKI](https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka/wiki)**, step 8).
