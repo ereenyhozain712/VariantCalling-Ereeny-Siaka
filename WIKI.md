@@ -217,6 +217,13 @@ bcftools index raw_variants.vcf.gz ; bcftools stats -s - raw_variants.vcf.gz
 * High missing data is normal for low-coverage GBS (each sample covers a different random subset of loci); it is usually filled by imputation.
 * Most SNPs are `1/1` in all samples: differences between the reference (Williams 82) and the whole population, not useful for GWAS; a MAF filter removes them.
 
+> **Why are there no indels in the final VCF?**
+> Filter 1 (`bcftools view -v snps -m2 -M2`) keeps only bi-allelic SNPs, so the 969 indels of the raw VCF are removed **on purpose**:
+> * Ion Torrent reads contain many **false indels** in homopolymers (runs of the same base, e.g. `AAAAAA`), so indel calls from this data are unreliable.
+> * Most genetic analyses (GWAS, genetic maps, diversity) use simple 2-allele SNPs.
+>
+> The indels are still available in `results/04_vcf/raw_variants.vcf.gz`. The method itself (short reads + `bcftools call`) finds only SNPs and small indels; large structural variants (big deletions, duplications, inversions) cannot be detected with GBS data.
+
 | Message | Cause → solution |
 |---|---|
 | `No SNP left after filtering - relax the filters` | Lower `MIN_DP` / `MIN_QUAL` or raise `MAX_MISSING` in `config.sh`, then `bash main.sh --from 8` |
@@ -227,6 +234,8 @@ bcftools index raw_variants.vcf.gz ; bcftools stats -s - raw_variants.vcf.gz
 ## Step 9 — Functional annotation with SnpEff (scripts/06_annotate_snpeff.sh, bonus)
 
 **What and why.** SnpEff predicts the effect of each SNP on the genes (intergenic, upstream, intron, synonymous, missense, stop gained…) and its impact (HIGH / MODERATE / LOW / MODIFIER). This turns a list of positions into biological information, e.g. which SNPs change a protein, or which genes are near a GWAS signal.
+
+**Which variants are annotated?** Only the final filtered SNPs of step 8 (`filtered_snps.vcf.gz`, 159 SNPs with the test data). Indels are not annotated: they were removed in step 8 because indel calls from Ion Torrent reads are unreliable (see step 8). Annotating the raw, unfiltered indels would mostly annotate sequencing errors and could wrongly suggest broken genes (e.g. false `frameshift_variant`, HIGH impact). To annotate indels, they would first need to be filtered like the SNPs (QUAL, depth, missing data).
 
 **How.** The step runs **automatically** when a gene annotation (GFF3) is in `annotation/`. The repository contains the soybean annotation from Ensembl Plants (`Glycine_max_v2.1`, the same assembly as our FASTA, Wm82.a2.v1).
 1. A SnpEff database is built from the reference FASTA + the GFF3 (only the first time; reused afterwards):
