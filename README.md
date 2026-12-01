@@ -245,8 +245,8 @@ The many missing genotypes are normal for GBS with ~2,000 reads per sample: each
 | Message | Cause → solution |
 |---|---|
 | `Missing software: ... Did you run: conda activate varcall ?` | Environment not active → `conda activate varcall`; still missing → `conda env update -f environment.yml` |
-| `WARNING: snpEff not installed` | Old `varcall` environment (W11) → `conda env update -f environment.yml`, then `bash main.sh --from 9` |
-| `Download of ... failed` | No internet, or the repository is private → make it public, or download the 7 files from the Releases page into `refgenome/` |
+| `WARNING: snpEff not installed` | Old `varcall` environment → `conda env update -f environment.yml`, then `bash main.sh --from 9` |
+| `Download of ... failed` | No internet → connect to stable internet network` |
 | `Missing reference file: ...` | Incomplete download → delete the incomplete file in `refgenome/` and run again |
 | `Killed` during step 5 | Not enough memory → close other programs, set `THREADS=2` in `config.sh` |
 | `$'\r': command not found` | A file was edited on Windows → `sed -i 's/\r$//' main.sh scripts/*.sh` |
