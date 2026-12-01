@@ -31,9 +31,9 @@ main.sh
 **What and why.** Check everything before starting, so the run does not fail after 10 minutes.
 1. Software: `fastqc multiqc sabre cutadapt bwa samtools bcftools curl` (`snpEff` is checked in step 9).
 2. Input data: `RAW_FASTQ` and `BARCODES` exist; the barcode file has no Windows line endings.
-3. Reference: the 7 files `Gmax_275_v2.0.fa .fai .amb .ann .bwt .pac .sa` must be in `refgenome/`. They are too large for Git (GitHub limit: 100 MB per file), so they are attached to the GitHub release **`reference-genome-v1`**. If any file is missing, `00_download_reference.sh` finds the repository address with `git remote` and downloads it (backup if the release is unavailable: `bash scripts/00_prepare_reference.sh` rebuilds the reference from Ensembl, ~1 h):
+3. Reference: the 7 files `Gmax_275_v2.0.fa .fai .amb .ann .bwt .pac .sa` must be in `refgenome/`. They are too large for Git (GitHub limit: 100 MB per file), so they are attached to the GitHub release **`reference-genome-v1`**. If any file is missing, `00_download_reference.sh` finds the repository address with `git remote` and downloads it:
    ```bash
-   curl -fL -o refgenome/Gmax_275_v2.0.fa https://github.com/<user>/<repo>/releases/download/reference-genome-v1/Gmax_275_v2.0.fa
+   curl -fL -o refgenome/Gmax_275_v2.0.fa https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka/releases/download/reference-genome-v1/Gmax_275_v2.0.fa
    ```
    Files already present are not downloaded again (only the first run takes time: 2.7 GB).
 
@@ -279,6 +279,22 @@ With GBS, most SNPs are intergenic or near genes (MODIFIER); a few are in coding
 multiqc -f -o results/qc/multiqc results/
 ```
 **Output:** `results/qc/multiqc/multiqc_report.html`, `results/SUMMARY.txt` · **log:** `logs/07_multiqc.log`. If MultiQC fails, only a WARNING is written: the results are still valid.
+
+---
+
+## After the run: where to check the results
+
+| What | Where | How |
+|---|---|---|
+| Key numbers of the run | `results/SUMMARY.txt` | `cat results/SUMMARY.txt` |
+| Final SNPs (VCF) | `results/04_vcf/filtered_snps.vcf.gz` | `bcftools view -H results/04_vcf/filtered_snps.vcf.gz \| head` |
+| Genotype table | `results/04_vcf/filtered_snps_genotypes.tsv` | open in Excel, or `column -t ... \| less -S` |
+| Annotated SNPs (bonus) | `results/05_annotation/annotated_snps.vcf.gz` | `bcftools query -f '%CHROM\t%POS\t%INFO/ANN\n' ... \| cut -d'\|' -f1-4 \| head` |
+| QC of every step | `results/qc/multiqc/multiqc_report.html` | WSL: `explorer.exe "$(wslpath -w FILE)"` · macOS: `open FILE` · Linux: `xdg-open FILE` |
+| SnpEff report | `results/05_annotation/snpeff_summary.html` | same as above |
+| Log of the run | `results/logs/main.log` | `less results/logs/main.log` |
+
+More commands and what to look at: README.md, section *"After the run: check the results"*.
 
 ---
 
