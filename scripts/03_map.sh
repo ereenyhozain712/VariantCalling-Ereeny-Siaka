@@ -25,7 +25,7 @@ printf "sample\ttotal\tmapped\tpercent_mapped\n" > "$BAM_DIR/mapping_summary.tsv
 # ---- 2. Map every sample -----------------------------------------------------
 for fq in "$TRIM_DIR"/*.trim.fq.gz; do
     sample=$(basename "$fq" .trim.fq.gz)         # FC20150701_1_BC09
-    id=${sample##*_}                             # BC09  (short name for the VCF)
+    id=${sample#"$(basename "$RAW_FASTQ" | sed -E 's/\.(fastq|fq)(\.gz)?$//')_"}   # FC20150701_1_BC09 -> BC09 (short name for the VCF)
     bam="$BAM_DIR/$sample.bam"
     msg "bwa mem  $sample"
 
