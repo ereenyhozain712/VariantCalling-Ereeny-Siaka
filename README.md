@@ -9,8 +9,8 @@ One command, `bash main.sh`, takes the raw sequencing reads in `data/` and produ
 ## Quick start
 
 ```bash
-git clone https://github.com/<user>/<repo>.git
-cd <repo>
+git clone https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka.git
+cd VariantCalling-Ereeny-Siaka
 conda env create -f environment.yml || conda env update -f environment.yml
 conda activate varcall
 bash main.sh
