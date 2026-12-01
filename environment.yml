@@ -12,4 +12,4 @@ dependencies:
   - samtools>=1.15
   - bcftools>=1.15
   - curl
-  - snpeff        # optional bonus step (annotation)
+  - snpeff        # for annotation (bonus)
