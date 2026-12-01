@@ -109,7 +109,6 @@ Every step is described in detail, with its possible errors, in **[WIKI](https:/
 ├── refgenome/                  # filled automatically from the release "reference-genome-v1"
 ├── environment.yml             # conda environment (all software)
 ├── README.md                   # this file
-└── WIKI.md                     # step-by-step documentation + troubleshooting
 ```
 
 `results/` is created by the pipeline. Paths are never written as `/home/...`: `config.sh` finds the project folder from its own location, so the repository works wherever it is cloned.
@@ -215,7 +214,7 @@ bash main.sh --help
 | Variant calling | 5,623 variants: 4,653 SNPs + 970 indels; Ts/Tv = 1.69 |
 | Filtering | **159 SNPs**; Ts/Tv = 2.00; mean missing per sample ≈ 52 %; heterozygosity ≈ 1.1 % |
 
-The many missing genotypes are normal for GBS with ~2,000 reads per sample: each sample covers a different subset of the restriction-site loci (see WIKI.md, step 8).
+The many missing genotypes are normal for GBS with ~2,000 reads per sample: each sample covers a different subset of the restriction-site loci (see **[WIKI](https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka/wiki)**, step 8).
 
 ---
 
@@ -236,4 +235,4 @@ The many missing genotypes are normal for GBS with ~2,000 reads per sample: each
 | `WARNING: SnpEff database build failed` | Not enough memory → change `SNPEFF_MEM` in `scripts/config.sh` to fit your RAM, then `bash main.sh --from 9` (the VCF of step 8 is not affected) |
 | Very slow / path errors | Working in `/mnt/c/...` or OneDrive → clone into `~` |
 
-All errors and their solutions, step by step: **[WIKI.md](WIKI.md)**.
+All errors and their solutions, step by step: **[WIKI](https://github.com/ereenyhozain712/VariantCalling-Ereeny-Siaka/wiki)**.
